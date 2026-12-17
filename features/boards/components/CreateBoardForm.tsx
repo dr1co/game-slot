@@ -12,7 +12,7 @@ export function CreateBoardForm() {
   const origin = useSyncExternalStore(() => () => {}, () => window.location.origin, () => "");
 
   if (state.status === "created") {
-    const privatePath = `/manage/${state.publicId}/${state.managementToken}`;
+    const privatePath = `/manage/${state.publicId}#${state.managementToken}`;
     const privateUrl = origin + privatePath;
     return <section className="form-card success-card">
       <p className="eyebrow">&#10035; BOARD CREATED</p><h1>Your board is ready!</h1>

@@ -26,14 +26,14 @@ Copy `.env.example` to `.env.local` for local configuration. Compose exposes Pos
 
 Use strict TypeScript, `.tsx` for React components, two-space indentation, and double quotes. Use PascalCase for components and lowercase Next.js entry filenames such as `page.tsx`.
 
-Use separately provisioned Neon Postgres, Drizzle, and `node-postgres`. Commit reviewed SQL migrations. Use a pooled runtime connection and a direct migration connection. Lock the board row in a transaction before checking expiry, duplicates and capacity and saving a recommendation; removal takes the same lock and verifies the private capability. Use full document navigation away from the private-link handoff and management pages so preserved route state does not retain secrets on public pages. Management routes require no-store, no-referrer and noindex headers. Resolve catalog metadata through the server-only IGDB adapter before invoking pick persistence; never trust client-supplied titles or cover URLs. Catalog requests share the Postgres gate; per-user abuse limits are still pending.
+Use separately provisioned Neon Postgres, Drizzle, and `node-postgres`. Commit reviewed SQL migrations. Use a pooled runtime connection and a direct migration connection. Lock the board row in a transaction before checking expiry, duplicates and capacity and saving a recommendation; removal takes the same lock and verifies the private capability. Use full document navigation away from the private-link handoff and management pages so preserved route state does not retain secrets on public pages. Management routes require no-store, no-referrer and noindex headers. Keep management tokens in URL fragments and request bodies, never paths or query strings; keep catalog search text out of URLs. Resolve catalog metadata through the server-only IGDB adapter before invoking pick persistence; never trust client-supplied titles or cover URLs. Catalog requests share the Postgres gate; per-user abuse limits are still pending.
 
 ## Tests and deployment
 
 - Require lint, type checking, Vitest, Playwright, and a production build in GitHub Actions before merge. Use ephemeral Postgres in CI to test persistence and the final-slot race. Use catalog fixtures and headless Chromium for the core browser flow.
 - Use Vercel pull request previews with isolated synthetic data. Give schema-changing pull requests a separate preview database branch.
 - Release from `main` through a serialized GitHub Actions workflow that verifies the commit, applies compatible migrations, and smoke-tests a staged Vercel deployment before promotion. Keep production credentials scoped to production.
-- Use Postgres-backed rate limits and structured Vercel Runtime Logs. Keep user-entered text, raw IPs, and secrets out of logs.
+- Use Postgres-backed rate limits, authenticated bounded expiry cleanup, and structured Vercel Runtime Logs. Keep user-entered text, raw IPs, and secrets out of logs.
 
 ## Commits and pull requests
 

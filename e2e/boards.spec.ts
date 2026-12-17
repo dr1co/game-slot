@@ -16,7 +16,7 @@ test("create, save the private link, share and revisit a board", async ({ page, 
     await page.getByRole("button", { name: /create my board/i }).click();
     await expect(page.getByRole("heading", { name: "Your board is ready!" })).toBeVisible();
     const privateUrl = await page.getByLabel("Your private management link").inputValue();
-    const match = new URL(privateUrl).pathname.match(/^\/manage\/([^/]+)\/([^/]+)$/);
+    const match = privateUrl.match(/\/manage\/([^/#]+)#([^/#]+)$/);
     expect(match).not.toBeNull();
     publicId = match![1];
     const token = match![2];

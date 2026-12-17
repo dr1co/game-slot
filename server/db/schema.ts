@@ -39,3 +39,12 @@ export const catalogGate = pgTable("catalog_gate", {
   key: varchar("key", { length: 32 }).primaryKey(),
   lastRequestAt: timestamp("last_request_at", { withTimezone: true }).notNull(),
 });
+
+export const rateLimits = pgTable("rate_limits", {
+  key: varchar("key", { length: 64 }).primaryKey(),
+  count: integer("count").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+}, (table) => [
+  check("rate_limits_count_positive", sql`${table.count} > 0`),
+  index("rate_limits_expires_at_idx").on(table.expiresAt),
+]);

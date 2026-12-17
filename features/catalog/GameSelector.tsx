@@ -31,7 +31,7 @@ export function GameSelector({ selectedGame, onSelect }: Props) {
     const timer = setTimeout(async () => {
       setState("loading");
       try {
-        const response = await fetch(`/api/catalog/search?q=${encodeURIComponent(text)}`, { signal: controller.signal });
+        const response = await fetch("/api/catalog/search", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: text }), signal: controller.signal });
         if (controller.signal.aborted) return;
         if (response.status === 429) { setState("busy"); return; }
         if (!response.ok) { setState("error"); return; }

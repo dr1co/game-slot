@@ -1,5 +1,8 @@
 "use server";
 
+import { headers } from "next/headers";
+import { consumeRateLimit } from "../../../../server/security/rate-limit";
+import { logEvent } from "../../../../server/operations/log";
 import { revalidatePath } from "next/cache";
 import { validatePickInput } from "../../../../features/boards/picks";
 import { CatalogBusyError, getGame } from "../../../../server/catalog/igdb";
@@ -8,6 +11,13 @@ import { submitPick } from "../../../../server/db/picks";
 export type PickState = { status: "idle" | "error" | "success"; message: string };
 
 export async function submitPickAction(publicId: string, _state: PickState, formData: FormData): Promise<PickState> {
+  try {
+    const limit = await consumeRateLimit("submit", new Headers(await headers()));
+    if (!limit.allowed) return { status: "error", message: "Too many picks submitted. Please try again later." };
+  } catch {
+    logEvent("error", "rate_limit_unavailable");
+    return { status: "error", message: "Submissions are temporarily unavailable. Please try again." };
+  }
   const input = { nickname: formData.get("nickname"), note: formData.get("note") };
   const gameId = formData.get("gameId");
   if (!validatePickInput(input) || typeof gameId !== "string" || !/^[1-9][0-9]{0,14}$/.test(gameId)) {
@@ -27,6 +37,7 @@ export async function submitPickAction(publicId: string, _state: PickState, form
       default: return { status: "error", message: "Please check your pick and try again." };
     }
   } catch (error) {
+    logEvent("error", "pick_submit_failed");
     return { status: "error", message: error instanceof CatalogBusyError ? "Game search is busy. Please try again." : "We couldn't save your pick. Please try again." };
   }
 }

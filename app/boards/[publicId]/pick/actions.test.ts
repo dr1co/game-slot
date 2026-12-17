@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ headers: vi.fn(async () => new Headers()) }));
+vi.mock("../../../../server/security/rate-limit", () => ({ consumeRateLimit: vi.fn(async () => ({ allowed: true, retryAfter: 0 })) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("../../../../server/catalog/igdb", () => ({
   CatalogBusyError: class CatalogBusyError extends Error {},
@@ -7,12 +10,13 @@ vi.mock("../../../../server/catalog/igdb", () => ({
 }));
 vi.mock("../../../../server/db/picks", () => ({ submitPick: vi.fn() }));
 
+import { consumeRateLimit } from "../../../../server/security/rate-limit";
 import { getGame } from "../../../../server/catalog/igdb";
 import { submitPick } from "../../../../server/db/picks";
 import { submitPickAction } from "./actions";
 
 describe("contribution action", () => {
-  beforeEach(() => vi.resetAllMocks());
+  beforeEach(() => { vi.resetAllMocks(); vi.mocked(consumeRateLimit).mockResolvedValue({ allowed: true, retryAfter: 0 }); });
 
   it("resolves the selected ID on the server and ignores submitted metadata", async () => {
     vi.mocked(getGame).mockResolvedValue({ id: "42", title: "Trusted title", coverUrl: null });

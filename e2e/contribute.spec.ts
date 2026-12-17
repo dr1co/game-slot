@@ -35,6 +35,8 @@ test("contribute a catalog game and remove it with the private link", async ({ p
       await expect(visitor.getByRole("button", { name: /remove/i })).toHaveCount(0);
     } finally { await visitorContext.close(); }
 
+    const requests: string[] = [];
+    page.on("request", (request) => requests.push(request.url()));
     await page.goto(privateUrl);
     expect((await page.request.get(privateUrl)).headers()["cache-control"]).toContain("no-store");
     await expect(page.getByRole("heading", { name: "Manage your board." })).toBeVisible();
@@ -43,7 +45,9 @@ test("contribute a catalog game and remove it with the private link", async ({ p
     await expect(page.getByText("No picks yet. Share your board to get started.")).toBeVisible();
     await page.getByRole("link", { name: /back to public board/i }).click();
     await expect(page.getByText("Empty Slot", { exact: true })).toHaveCount(12);
-    expect(await page.content()).not.toContain(new URL(privateUrl).pathname.split("/")[3]);
+    const token = new URL(privateUrl).hash.slice(1);
+    expect(await page.content()).not.toContain(token);
+    expect(requests.every((url) => !url.includes(token))).toBe(true);
   } finally {
     if (publicId) await pool.query("DELETE FROM boards WHERE public_id = $1", [publicId]);
     await pool.end();

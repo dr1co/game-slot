@@ -27,6 +27,8 @@ jobs:
           --health-retries 10
     env:
       CI: true
+      RATE_LIMIT_SECRET: test-only-rate-limit-secret-not-for-deployment
+      CRON_SECRET: test-only-cleanup-secret-not-for-deployment
       DATABASE_URL: postgresql://gameslot:gameslot@localhost:5432/gameslot_test
       DIRECT_DATABASE_URL: postgresql://gameslot:gameslot@localhost:5432/gameslot_test
     steps:

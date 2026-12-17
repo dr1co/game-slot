@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "expired-data-cleanup": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/internal/cleanup",
+      "requestMethod": "GET"
+    }
+  }
+}

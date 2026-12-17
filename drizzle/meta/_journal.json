@@ -15,6 +15,13 @@
       "when": 1797535608546,
       "tag": "0001_catalog_gate",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797537868892,
+      "tag": "0002_rate_limits",
+      "breakpoints": true
     }
   ]
 }
