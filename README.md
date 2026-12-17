@@ -1,6 +1,6 @@
 # GameSlot
 
-GameSlot is a Next.js App Router application for sharing collaborative game recommendation boards. The repository currently includes the application scaffold, board creation rules and database persistence; the board UI and contribution flow are not yet implemented.
+GameSlot is a Next.js App Router application for sharing collaborative game recommendation boards. The repository currently includes the application scaffold, board creation rules, database persistence, and transactional pick submission and removal; the board UI and catalog integration are not yet implemented.
 
 ## Local development
 
@@ -37,3 +37,7 @@ Integration tests create and remove their own board records; use a dedicated dat
 ## Project structure
 
 Keep routes and layouts in `app/`, static assets in `public/`, board rules in `features/boards/`, and database and catalog adapters in server-only modules. Read the relevant installed Next.js documentation under `node_modules/next/dist/docs/` before changing framework code.
+
+## Pick persistence
+
+Server-only pick mutations lock the board row before checking expiry, capacity and duplicate games, then assign the first free slot. Removal verifies the separate management token under the same lock. The mutation accepts catalog metadata only from trusted server-side code; the future catalog integration and Server Action must resolve game IDs on the server and must never pass client-supplied titles or cover URLs as trusted data. No public submission endpoint exists yet.
