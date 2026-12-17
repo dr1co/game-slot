@@ -1,3 +1,40 @@
+# Repository Guidelines
+
+> **Keep docs up to date**: AGENTS.md and README.md should be updated to match the current project's state, conventions, features, etc. Every new implementation that's relevant or a programming gotcha should be updated in the docs. A stale document is worse than none at all
+
+## Project structure
+
+- GameSlot is a full-stack Next.js App Router app. Keep routes, layouts, and global Tailwind styles in `app/` and static assets in `public/`.
+- Keep board rules in `features/boards/` and database and catalog adapters in server-only modules. Read boards in Server Components, write through Server Actions, and use a Route Handler for interactive catalog search.
+
+## Development commands
+
+Use Node.js 24 and run commands from the repository root.
+
+- `npm ci` installs locked dependencies.
+- `npm run dev` opens the app at `http://localhost:3000`.
+- `npm run lint` runs ESLint with Next.js and TypeScript rules.
+- `npm run build` creates a production build. Run `npm run start` to serve it locally.
+
+The infrastructure plan calls for local Postgres through Docker Compose. The Compose and automated test commands are pending implementation.
+
+## Coding style and persistence
+
+Use strict TypeScript, `.tsx` for React components, two-space indentation, and double quotes. Use PascalCase for components and lowercase Next.js entry filenames such as `page.tsx`.
+
+Use separately provisioned Neon Postgres, Drizzle, and `node-postgres`. Commit reviewed SQL migrations. Use a pooled runtime connection and a direct migration connection. Lock the board row in a transaction before checking capacity and saving a recommendation.
+
+## Tests and deployment
+
+- Require lint, type checking, Vitest, Playwright, and a production build in GitHub Actions before merge. Use ephemeral Postgres in CI to test persistence and the final-slot race. Use catalog fixtures and headless Chromium for the core browser flow.
+- Use Vercel pull request previews with isolated synthetic data. Give schema-changing pull requests a separate preview database branch.
+- Release from `main` through a serialized GitHub Actions workflow that verifies the commit, applies compatible migrations, and smoke-tests a staged Vercel deployment before promotion. Keep production credentials scoped to production.
+- Use Postgres-backed rate limits and structured Vercel Runtime Logs. Keep user-entered text, raw IPs, and secrets out of logs.
+
+## Commits and pull requests
+
+Use short, descriptive commit subjects. Summarize the change and checks in pull requests, link related issues, and include screenshots for visible UI changes.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
