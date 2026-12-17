@@ -52,3 +52,5 @@
   display: flex;
   justify-content: center;
 }
+
+.selector input[type="radio"] { width: auto; flex: none; }

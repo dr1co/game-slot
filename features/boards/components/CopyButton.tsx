@@ -12,5 +12,5 @@ export function CopyButton({ value, label = "Copy invite link" }: { value: strin
       setMessage("Couldn't copy the link. Please copy it manually.");
     }
   }
-  return <div className="copy-control"><button type="button" className="button button-secondary" onClick={copy}>{label} <span aria-hidden="true">?</span></button><span role="status" className="copy-message">{message}</span></div>;
+  return <div className="copy-control"><button type="button" className="button button-secondary" onClick={copy}>{label} <span aria-hidden="true">&#8599;</span></button><span role="status" className="copy-message">{message}</span></div>;
 }

@@ -1,6 +1,6 @@
 # GameSlot
 
-GameSlot is a Next.js App Router application for sharing collaborative game recommendation boards. The repository currently includes the application scaffold, board creation rules, database persistence, and transactional pick mutations an IGDB catalog search adapter, and the create, share and board-view pages. Contribution and private management screens are not yet implemented.
+GameSlot is a Next.js App Router application for sharing collaborative game recommendation boards. The repository currently includes the application scaffold, board creation rules, database persistence, transactional pick mutations, an IGDB catalog adapter, and the create, share, contribution and private management flows.
 
 ## Local development
 
@@ -32,7 +32,7 @@ npm run build
 DATABASE_URL=postgresql://gameslot:gameslot@localhost:55432/gameslot_test npm run test:e2e
 ```
 
-Integration tests create and remove their own board records; use a dedicated database. Playwright runs a Chromium smoke test against the production build; build before running it. In CI, GitHub Actions provisions an isolated Postgres service and runs the same checks. CI applies the committed migrations before integration tests. The browser suite creates and removes a board in its dedicated migrated test database. The contribution and management flows will be added with their corresponding features.
+Integration tests create and remove their own board records; use a dedicated database. Playwright runs Chromium browser tests against the production build; build before running them. In CI, GitHub Actions provisions an isolated Postgres service and runs the same checks. CI applies the committed migrations before integration tests. The browser suite creates and removes a board in its dedicated migrated test database. Playwright runs a dedicated server on port 3100 and intercepts IGDB requests with local fixtures; it does not require live catalog credentials.
 
 ## Project structure
 
@@ -40,7 +40,7 @@ Keep routes and layouts in `app/`, static assets in `public/`, board rules in `f
 
 ## Pick persistence
 
-Server-only pick mutations lock the board row before checking expiry, capacity and duplicate games, then assign the first free slot. Removal verifies the separate management token under the same lock. The mutation accepts catalog metadata only from trusted server-side code; the future catalog integration and Server Action must resolve game IDs on the server and must never pass client-supplied titles or cover URLs as trusted data. No public submission endpoint exists yet.
+Server-only pick mutations lock the board row before checking expiry, capacity and duplicate games, then assign the first free slot. Removal verifies the separate management token under the same lock. The submission Server Action resolves the game ID through the server-only catalog adapter; client-supplied titles and cover URLs are never trusted.
 
 ## Catalog search
 
@@ -48,4 +48,4 @@ Configure `IGDB_CLIENT_ID` and `IGDB_CLIENT_SECRET` in `.env.local` using a Twit
 
 ## Board creation and sharing
 
-Creators can create a board and save their one-time private management link before opening the public board. The private management screen and contributor submission UI are not implemented yet. The handoff uses a full document navigation so the private token is not retained in a hidden creation page when the public board opens. Public boards render fresh database state and display expiry, picks and open slots. Public creation and catalog search still require per-user abuse limits before rollout.
+Creators can create a board and save their one-time private management link before opening the public board. Contributors can submit a catalog game and optional note; creators can remove picks with the private link. The handoff uses a full document navigation so the private token is not retained in a hidden creation page when the public board opens. Public boards render fresh database state and display expiry, picks and open slots. Public creation, submission and catalog search still require per-user abuse limits before rollout.

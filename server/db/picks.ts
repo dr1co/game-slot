@@ -1,8 +1,8 @@
 import "server-only";
-import { createHash, timingSafeEqual } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { validatePickInput, type PickInput } from "../../features/boards/picks";
 import { getDb } from "./client";
+import { matchesManagementToken } from "./management";
 import { boards, picks } from "./schema";
 
 // This data must be resolved by the server-side catalog adapter, never from form fields.
@@ -61,13 +61,10 @@ export async function removePick(publicId: string, token: string, pickId: string
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(pickId)) {
     return { status: "unavailable" };
   }
-  const tokenHash = createHash("sha256").update(token).digest();
-
   return getDb().transaction(async (tx) => {
     const [board] = await tx.select().from(boards).where(eq(boards.publicId, publicId)).for("update");
     if (!board || board.expiresAt.getTime() <= Date.now()) return { status: "unavailable" };
-    const storedHash = Buffer.from(board.managementTokenHash, "hex");
-    if (storedHash.length !== tokenHash.length || !timingSafeEqual(storedHash, tokenHash)) {
+    if (!matchesManagementToken(token, board.managementTokenHash)) {
       return { status: "unavailable" };
     }
     const deleted = await tx.delete(picks).where(and(eq(picks.boardId, board.id), eq(picks.id, pickId))).returning({ id: picks.id });

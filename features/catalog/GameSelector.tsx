@@ -12,7 +12,7 @@ type Props = {
 
 function Cover({ game }: { game: Game }) {
   const [failed, setFailed] = useState(false);
-  if (!game.coverUrl || failed) return <span className={styles.placeholder} aria-hidden="true">?</span>;
+  if (!game.coverUrl || failed) return <span className={styles.placeholder} aria-hidden="true">&#9635;</span>;
   // IGDB URLs are normalized to its image host on the server.
   return <Image src={game.coverUrl} alt="" width={40} height={60} unoptimized className={styles.cover} onError={() => setFailed(true)} />;
 }

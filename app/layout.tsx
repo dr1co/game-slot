@@ -1,6 +1,6 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- Full navigation clears private route state. */
 import type { Metadata } from "next";
 import { DM_Sans, Pixelify_Sans, Space_Mono } from "next/font/google";
-import Link from "next/link";
 import "./globals.css";
 
 const body = DM_Sans({ variable: "--font-body", subsets: ["latin"] });
@@ -18,7 +18,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${body.variable} ${display.variable} ${mono.variable}`}>
       <body>
         <header className="site-header"><div className="shell header-inner">
-          <Link className="wordmark" href="/" aria-label="GameSlot home"><span aria-hidden="true">?</span> GameSlot<span className="wordmark-dot">.</span></Link>
+          <a className="wordmark" href="/" aria-label="GameSlot home"><span aria-hidden="true">&#9635;</span> GameSlot<span className="wordmark-dot">.</span></a>
           <span className="header-note">PICK. SHARE. PLAY.</span>
         </div></header>
         {children}

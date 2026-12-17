@@ -4,6 +4,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { createBoard } from "../../server/db/boards";
 import { removePick, submitPick } from "../../server/db/picks";
+import { getManagedBoard } from "../../server/db/management";
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) throw new Error("DATABASE_URL is required for integration tests.");
@@ -36,6 +37,8 @@ describe("transactional picks", () => {
     if (first.status !== "success") throw new Error("Expected first pick");
     expect(await removePick(b.publicId, "invalid", first.pickId)).toEqual({ status: "unavailable" });
     const other = await board();
+    expect(await getManagedBoard(b.publicId, other.managementToken)).toBeNull();
+    expect((await getManagedBoard(b.publicId, b.managementToken))?.picks).toHaveLength(2);
     expect(await removePick(b.publicId, other.managementToken, first.pickId)).toEqual({ status: "unavailable" });
     expect(await removePick(other.publicId, other.managementToken, first.pickId)).toEqual({ status: "not_found" });
     expect(await removePick(b.publicId, b.managementToken, first.pickId)).toEqual({ status: "success" });
@@ -63,6 +66,7 @@ describe("transactional picks", () => {
     const pick = await submitPick(b.publicId, { nickname: "Sam" }, game("1"));
     if (pick.status !== "success") throw new Error("Expected pick");
     await pool.query("UPDATE boards SET created_at = now() - interval '2 years', expires_at = now() - interval '1 second' WHERE public_id = $1", [b.publicId]);
+    expect(await getManagedBoard(b.publicId, b.managementToken)).toBeNull();
     expect(await submitPick(b.publicId, { nickname: "Sam" }, game("2"))).toEqual({ status: "unavailable" });
     expect(await removePick(b.publicId, b.managementToken, pick.pickId)).toEqual({ status: "unavailable" });
   });
