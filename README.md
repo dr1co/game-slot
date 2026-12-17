@@ -1,6 +1,6 @@
 # GameSlot
 
-GameSlot is a Next.js App Router application for sharing collaborative game recommendation boards. The repository currently includes the application scaffold, board creation rules, database persistence, and transactional pick mutations and an IGDB catalog search adapter; the board UI and submission flow are not yet connected.
+GameSlot is a Next.js App Router application for sharing collaborative game recommendation boards. The repository currently includes the application scaffold, board creation rules, database persistence, and transactional pick mutations an IGDB catalog search adapter, and the create, share and board-view pages. Contribution and private management screens are not yet implemented.
 
 ## Local development
 
@@ -29,10 +29,10 @@ DIRECT_DATABASE_URL=postgresql://gameslot:gameslot@localhost:55432/gameslot_test
 DATABASE_URL=postgresql://gameslot:gameslot@localhost:55432/gameslot_test npm run test:integration
 npx playwright install chromium
 npm run build
-npm run test:e2e
+DATABASE_URL=postgresql://gameslot:gameslot@localhost:55432/gameslot_test npm run test:e2e
 ```
 
-Integration tests create and remove their own board records; use a dedicated database. Playwright runs a Chromium smoke test against the production build; build before running it. In CI, GitHub Actions provisions an isolated Postgres service and runs the same checks. CI applies the committed migrations before integration tests. The full browser flow will be added with its corresponding features.
+Integration tests create and remove their own board records; use a dedicated database. Playwright runs a Chromium smoke test against the production build; build before running it. In CI, GitHub Actions provisions an isolated Postgres service and runs the same checks. CI applies the committed migrations before integration tests. The browser suite creates and removes a board in its dedicated migrated test database. The contribution and management flows will be added with their corresponding features.
 
 ## Project structure
 
@@ -45,3 +45,7 @@ Server-only pick mutations lock the board row before checking expiry, capacity a
 ## Catalog search
 
 Configure `IGDB_CLIENT_ID` and `IGDB_CLIENT_SECRET` in `.env.local` using a Twitch developer application. Search and individual game lookup run on the server; credentials and access tokens never go to the browser. The catalog route and selector require the current database migrations. A shared database gate serializes provider requests and limits request starts to protect the upstream quota; busy and unavailable responses are retryable. Per-user abuse limits are still planned before public rollout. The selector shows IGDB attribution and missing-cover fallbacks. Confirm provider terms and artwork rights before launch.
+
+## Board creation and sharing
+
+Creators can create a board and save their one-time private management link before opening the public board. The private management screen and contributor submission UI are not implemented yet. The handoff uses a full document navigation so the private token is not retained in a hidden creation page when the public board opens. Public boards render fresh database state and display expiry, picks and open slots. Public creation and catalog search still require per-user abuse limits before rollout.

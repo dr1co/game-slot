@@ -29,3 +29,31 @@ export async function getPublicBoard(publicId: string) {
   }).from(boards).where(and(eq(boards.publicId, publicId), gt(boards.expiresAt, new Date()))).limit(1);
   return board ?? null;
 }
+
+export async function getBoardWithPicks(publicId: string) {
+  const { picks } = await import("./schema");
+  const rows = await getDb().select({
+    publicId: boards.publicId,
+    title: boards.title,
+    description: boards.description,
+    capacity: boards.capacity,
+    expiresAt: boards.expiresAt,
+    pickId: picks.id,
+    slotIndex: picks.slotIndex,
+    gameTitle: picks.gameTitle,
+    coverUrl: picks.coverUrl,
+    nickname: picks.nickname,
+    note: picks.note,
+  }).from(boards)
+    .leftJoin(picks, eq(picks.boardId, boards.id))
+    .where(and(eq(boards.publicId, publicId), gt(boards.expiresAt, new Date())));
+  if (!rows.length) return null;
+  const { title, description, capacity, expiresAt } = rows[0];
+  return {
+    publicId, title, description, capacity, expiresAt,
+    picks: rows.filter((row) => row.pickId !== null).map((row) => ({
+      id: row.pickId!, slotIndex: row.slotIndex!, title: row.gameTitle!,
+      coverUrl: row.coverUrl, nickname: row.nickname!, note: row.note,
+    })),
+  };
+}

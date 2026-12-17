@@ -20,13 +20,13 @@ Use Node.js 24 and run commands from the repository root.
 - `docker compose up -d` starts local Postgres.
 - `npm run build` creates a production build. Run `npm run start` to serve it locally.
 
-Copy `.env.example` to `.env.local` for local configuration. Compose exposes Postgres on localhost port 55432. The migration command loads `.env.local`; integration tests require `DATABASE_URL` in the environment and a dedicated migrated database.
+Copy `.env.example` to `.env.local` for local configuration. Compose exposes Postgres on localhost port 55432. The migration command loads `.env.local`; integration and browser tests require `DATABASE_URL` in the environment and a dedicated migrated database.
 
 ## Coding style and persistence
 
 Use strict TypeScript, `.tsx` for React components, two-space indentation, and double quotes. Use PascalCase for components and lowercase Next.js entry filenames such as `page.tsx`.
 
-Use separately provisioned Neon Postgres, Drizzle, and `node-postgres`. Commit reviewed SQL migrations. Use a pooled runtime connection and a direct migration connection. Lock the board row in a transaction before checking expiry, duplicates and capacity and saving a recommendation; removal takes the same lock and verifies the private capability. Resolve catalog metadata through the server-only IGDB adapter before invoking pick persistence; never trust client-supplied titles or cover URLs. Catalog requests share the Postgres gate; per-user abuse limits are still pending.
+Use separately provisioned Neon Postgres, Drizzle, and `node-postgres`. Commit reviewed SQL migrations. Use a pooled runtime connection and a direct migration connection. Lock the board row in a transaction before checking expiry, duplicates and capacity and saving a recommendation; removal takes the same lock and verifies the private capability. Use a full document navigation from the private-link handoff to the public board so preserved route state does not retain the secret in the public page. Resolve catalog metadata through the server-only IGDB adapter before invoking pick persistence; never trust client-supplied titles or cover URLs. Catalog requests share the Postgres gate; per-user abuse limits are still pending.
 
 ## Tests and deployment
 
