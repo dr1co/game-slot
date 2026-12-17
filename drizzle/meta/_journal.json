@@ -8,6 +8,13 @@
       "when": 1797534616850,
       "tag": "0000_initial_boards",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797535608546,
+      "tag": "0001_catalog_gate",
+      "breakpoints": true
     }
   ]
 }

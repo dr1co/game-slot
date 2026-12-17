@@ -34,3 +34,8 @@ export const picks = pgTable("picks", {
   check("picks_slot_nonnegative", sql`${table.slotIndex} >= 0`),
   check("picks_nickname_nonblank", sql`length(trim(${table.nickname})) > 0`),
 ]);
+
+export const catalogGate = pgTable("catalog_gate", {
+  key: varchar("key", { length: 32 }).primaryKey(),
+  lastRequestAt: timestamp("last_request_at", { withTimezone: true }).notNull(),
+});

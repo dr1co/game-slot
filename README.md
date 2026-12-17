@@ -1,6 +1,6 @@
 # GameSlot
 
-GameSlot is a Next.js App Router application for sharing collaborative game recommendation boards. The repository currently includes the application scaffold, board creation rules, database persistence, and transactional pick submission and removal; the board UI and catalog integration are not yet implemented.
+GameSlot is a Next.js App Router application for sharing collaborative game recommendation boards. The repository currently includes the application scaffold, board creation rules, database persistence, and transactional pick mutations and an IGDB catalog search adapter; the board UI and submission flow are not yet connected.
 
 ## Local development
 
@@ -41,3 +41,7 @@ Keep routes and layouts in `app/`, static assets in `public/`, board rules in `f
 ## Pick persistence
 
 Server-only pick mutations lock the board row before checking expiry, capacity and duplicate games, then assign the first free slot. Removal verifies the separate management token under the same lock. The mutation accepts catalog metadata only from trusted server-side code; the future catalog integration and Server Action must resolve game IDs on the server and must never pass client-supplied titles or cover URLs as trusted data. No public submission endpoint exists yet.
+
+## Catalog search
+
+Configure `IGDB_CLIENT_ID` and `IGDB_CLIENT_SECRET` in `.env.local` using a Twitch developer application. Search and individual game lookup run on the server; credentials and access tokens never go to the browser. The catalog route and selector require the current database migrations. A shared database gate serializes provider requests and limits request starts to protect the upstream quota; busy and unavailable responses are retryable. Per-user abuse limits are still planned before public rollout. The selector shows IGDB attribution and missing-cover fallbacks. Confirm provider terms and artwork rights before launch.
