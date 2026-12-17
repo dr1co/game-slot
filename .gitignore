@@ -42,3 +42,9 @@ next-env.d.ts
 
 # Development docs
 /docs/
+
+# Playwright artifacts
+/playwright-report/
+/test-results/
+
+!.env.example

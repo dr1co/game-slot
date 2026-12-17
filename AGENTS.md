@@ -14,9 +14,12 @@ Use Node.js 24 and run commands from the repository root.
 - `npm ci` installs locked dependencies.
 - `npm run dev` opens the app at `http://localhost:3000`.
 - `npm run lint` runs ESLint with Next.js and TypeScript rules.
+- `npm run typecheck` checks TypeScript without emitting files.
+- `npm run test` runs Vitest; `npm run test:e2e` runs Playwright against a production build.
+- `docker compose up -d` starts local Postgres.
 - `npm run build` creates a production build. Run `npm run start` to serve it locally.
 
-The infrastructure plan calls for local Postgres through Docker Compose. The Compose and automated test commands are pending implementation.
+Copy `.env.example` to `.env.local` for local configuration. Database adapters, migrations and application tests are pending implementation.
 
 ## Coding style and persistence
 
