@@ -15,11 +15,12 @@ Use Node.js 24 and run commands from the repository root.
 - `npm run dev` opens the app at `http://localhost:3000`.
 - `npm run lint` runs ESLint with Next.js and TypeScript rules.
 - `npm run typecheck` checks TypeScript without emitting files.
-- `npm run test` runs Vitest; `npm run test:e2e` runs Playwright against a production build.
+- `npm run test` runs unit tests; `npm run test:integration` runs database tests using `DATABASE_URL`; `npm run test:e2e` runs Playwright against a production build.
+- `npm run db:generate` generates SQL migrations; review them before applying with `npm run db:migrate` using `DIRECT_DATABASE_URL`.
 - `docker compose up -d` starts local Postgres.
 - `npm run build` creates a production build. Run `npm run start` to serve it locally.
 
-Copy `.env.example` to `.env.local` for local configuration. Database adapters, migrations and application tests are pending implementation.
+Copy `.env.example` to `.env.local` for local configuration. Compose exposes Postgres on localhost port 55432. The migration command loads `.env.local`; integration tests require `DATABASE_URL` in the environment and a dedicated migrated database.
 
 ## Coding style and persistence
 

@@ -1,6 +1,6 @@
 # GameSlot
 
-GameSlot is a Next.js App Router application for sharing collaborative game recommendation boards. The repository currently contains the application scaffold and development tooling; board functionality and persistence are planned, not yet implemented.
+GameSlot is a Next.js App Router application for sharing collaborative game recommendation boards. The repository currently includes the application scaffold, board creation rules and database persistence; the board UI and contribution flow are not yet implemented.
 
 ## Local development
 
@@ -11,10 +11,11 @@ nvm use
 npm ci
 docker compose up -d
 cp .env.example .env.local
+npm run db:migrate
 npm run dev
 ```
 
-Open http://localhost:3000. The local database uses development-only credentials and a named Docker volume. To stop the database without deleting data, run `docker compose stop`. Database adapters and migrations will be added in a later implementation step; the example variables are not yet consumed.
+Open http://localhost:3000. The local database uses development-only credentials and a named Docker volume. To stop the database without deleting data, run `docker compose stop`. Postgres is exposed on localhost port 55432. Runtime reads use `DATABASE_URL`; migrations use `DIRECT_DATABASE_URL` and load `.env.local`. Use a pooled runtime URL and a direct migration URL for hosted Neon databases. Review generated SQL before applying it; run `npm run db:generate` after changing the schema.
 
 ## Checks
 
@@ -22,12 +23,16 @@ Open http://localhost:3000. The local database uses development-only credentials
 npm run lint
 npm run typecheck
 npm run test
+# Create a dedicated test database once, then migrate and test it.
+docker compose exec postgres createdb -U gameslot gameslot_test
+DIRECT_DATABASE_URL=postgresql://gameslot:gameslot@localhost:55432/gameslot_test npm run db:migrate
+DATABASE_URL=postgresql://gameslot:gameslot@localhost:55432/gameslot_test npm run test:integration
 npx playwright install chromium
 npm run build
 npm run test:e2e
 ```
 
-Vitest currently allows an empty suite until application tests are introduced. Playwright runs a Chromium smoke test against the production build; build before running it. In CI, GitHub Actions provisions an isolated Postgres service and runs the same checks. Integration tests, migrations and the full browser flow will be added with their corresponding features.
+Integration tests create and remove their own board records; use a dedicated database. Playwright runs a Chromium smoke test against the production build; build before running it. In CI, GitHub Actions provisions an isolated Postgres service and runs the same checks. CI applies the committed migrations before integration tests. The full browser flow will be added with its corresponding features.
 
 ## Project structure
 
