@@ -64,7 +64,7 @@ See [Vercel Schedules](https://vercel.com/docs/schedules/migrate-from-cron-jobs)
 
 ## Production release and preview setup
 
-The production workflow in `.github/workflows/release.yml` explicitly passes `VERCEL_ORG_ID` as the CLI team scope for pull, deployment and promotion. It starts only after the **CI** workflow succeeds for a push to `main`. It checks that the tested commit is still the current `main` head before migrations and again before promotion, applies committed migrations, creates a staged Vercel production deployment, checks the homepage and read-only `/api/health`, and promotes the staged deployment. Releases are serialized; obsolete pending releases may be superseded. The health endpoint checks required runtime configuration and access to the expected database tables; it does not test live IGDB search or write production data.
+The production workflow in `.github/workflows/release.yml` links pull and deployment with `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`, and passes `VERCEL_ORG_ID` explicitly as the CLI team scope for promotion. It starts only after the **CI** workflow succeeds for a push to `main`. It checks that the tested commit is still the current `main` head before migrations and again before promotion, applies committed migrations, creates a staged Vercel production deployment, checks the homepage and read-only `/api/health`, and promotes the staged deployment. Releases are serialized; obsolete pending releases may be superseded. The health endpoint checks required runtime configuration and access to the expected database tables; it does not test live IGDB search or write production data.
 
 Before enabling this workflow:
 
