@@ -46,6 +46,7 @@ test("contribute a catalog game and remove it with the private link", async ({ p
     expect(Math.abs(filledBox!.height - emptyBox!.height)).toBeLessThan(1);
     await filledCard.hover();
     await expect(filledCard.getByText("A favorite!")).toBeVisible();
+    await expect(filledCard.locator(".pick-note-overlay")).toHaveCSS("background-color", "rgba(238, 232, 220, 0.88)");
 
     await page.getByRole("link", { name: /fill a slot/i }).click();
     await page.getByLabel("Your nickname").fill("Another friend");

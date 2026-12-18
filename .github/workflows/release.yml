@@ -60,8 +60,8 @@ jobs:
           test -n "$VERCEL_TOKEN"
           test -n "$VERCEL_ORG_ID"
           test -n "$VERCEL_PROJECT_ID"
-          vercel pull --yes --environment=production --token "$VERCEL_TOKEN"
-          vercel deploy --prod --skip-domain --yes --token "$VERCEL_TOKEN" > deployment-url.txt
+          vercel pull --yes --environment=production --scope "$VERCEL_ORG_ID" --token "$VERCEL_TOKEN"
+          vercel deploy --prod --skip-domain --yes --scope "$VERCEL_ORG_ID" --token "$VERCEL_TOKEN" > deployment-url.txt
           deployment_url="$(tr -d '\r\n' < deployment-url.txt)"
           [[ "$deployment_url" =~ ^https://[a-zA-Z0-9.-]+\.vercel\.app$ ]]
           echo "url=$deployment_url" >> "$GITHUB_OUTPUT"
@@ -85,4 +85,5 @@ jobs:
         run: |
           set -euo pipefail
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$RELEASE_SHA"
-          vercel promote "$DEPLOYMENT_URL" --yes --token "$VERCEL_TOKEN"
+          test -n "$VERCEL_ORG_ID"
+          vercel promote "$DEPLOYMENT_URL" --yes --scope "$VERCEL_ORG_ID" --token "$VERCEL_TOKEN"
