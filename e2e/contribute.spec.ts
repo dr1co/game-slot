@@ -23,6 +23,11 @@ test("contribute a catalog game and remove it with the private link", async ({ p
     await page.getByLabel("Find a game").fill("fixture");
     await page.getByRole("radio", { name: "Fixture Quest" }).focus();
     await page.keyboard.press("Space");
+    await expect(page.getByRole("radio")).toHaveCount(0);
+    await expect(page.getByRole("group", { name: "Selected game" })).toContainText("Fixture Quest");
+    await page.getByRole("button", { name: "Change game" }).click();
+    await page.getByRole("radio", { name: "Fixture Quest" }).click();
+    await expect(page.getByRole("group", { name: "Selected game" })).toContainText("Fixture Quest");
     await page.getByLabel("A note").fill("A favorite!");
     // The shared provider gate requires 400ms between search and lookup.
     await page.waitForTimeout(500);
@@ -45,7 +50,8 @@ test("contribute a catalog game and remove it with the private link", async ({ p
     await page.getByRole("link", { name: /fill a slot/i }).click();
     await page.getByLabel("Your nickname").fill("Another friend");
     await page.getByLabel("Find a game").fill("fixture");
-    await page.getByRole("radio", { name: "Fixture Quest" }).check();
+    await page.getByRole("radio", { name: "Fixture Quest" }).click();
+    await expect(page.getByRole("group", { name: "Selected game" })).toContainText("Fixture Quest");
     await page.waitForTimeout(500);
     await page.getByRole("button", { name: "Submit your pick" }).click();
     await expect(page.getByRole("alert").filter({ hasText: "already on the board" })).toBeVisible();

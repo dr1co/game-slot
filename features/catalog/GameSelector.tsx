@@ -55,22 +55,30 @@ export function GameSelector({ selectedGame, onSelect }: Props) {
     <div className={styles.selector}>
       <label htmlFor={id}>Find a game</label>
       <input id={id} value={query} maxLength={100} onChange={(event) => changeQuery(event.target.value)} autoComplete="off" aria-describedby={`${id}-status`} />
+      {selectedGame && (
+        <div className={styles.selected} role="group" aria-label="Selected game">
+          <Cover key={selectedGame.coverUrl ?? "missing"} game={selectedGame} />
+          <span className={styles.selectedTitle}>{selectedGame.title}</span>
+          <button type="button" className={styles.changeButton} onClick={() => onSelect(null)}>Change game</button>
+        </div>
+      )}
       <p id={`${id}-status`} role="status" aria-live="polite">
-        {query.trim().length < 2 ? "Enter at least two characters." :
+        {selectedGame ? `Selected: ${selectedGame.title}` :
+          query.trim().length < 2 ? "Enter at least two characters." :
           state === "loading" ? "Searching for games..." :
           state === "busy" ? "Search is busy. Please try again." :
           state === "error" ? "Game search is unavailable. Please try again." :
           state === "ready" && games.length === 0 ? "No games found. Try another title." : ""}
       </p>
-      {(state === "error" || state === "busy") && <button type="button" onClick={() => setRetry((count) => count + 1)}>Try again</button>}
-      {state === "ready" && games.length > 0 && (
+      {!selectedGame && (state === "error" || state === "busy") && <button type="button" onClick={() => setRetry((count) => count + 1)}>Try again</button>}
+      {!selectedGame && state === "ready" && games.length > 0 && (
         <fieldset>
           <legend>Select a game</legend>
           <ul className={styles.results}>
             {games.map((game) => (
               <li key={game.id}>
                 <label className={styles.result}>
-                  <input type="radio" name={`${id}-game`} checked={selectedGame?.id === game.id} onChange={() => onSelect(game)} />
+                  <input type="radio" name={`${id}-game`} checked={false} onChange={() => onSelect(game)} />
                   <Cover key={game.coverUrl ?? "missing"} game={game} />
                   <span>{game.title}</span>
                 </label>

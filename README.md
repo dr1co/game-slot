@@ -44,7 +44,7 @@ Server-only pick mutations lock the board row before checking expiry, capacity a
 
 ## Catalog search
 
-Configure `IGDB_CLIENT_ID` and `IGDB_CLIENT_SECRET` in `.env.local` using a Twitch developer application. Search and individual game lookup run on the server; credentials and access tokens never go to the browser. The catalog route and selector require the current database migrations. A shared database gate serializes provider requests and limits request starts to protect the upstream quota; busy and unavailable responses are retryable. Catalog searches are subject to a shared per-client rate limit. The selector shows IGDB attribution and missing-cover fallbacks. Confirm provider terms and artwork rights before launch.
+Configure `IGDB_CLIENT_ID` and `IGDB_CLIENT_SECRET` in `.env.local` using a Twitch developer application. Search and individual game lookup run on the server; credentials and access tokens never go to the browser. The catalog route and selector require the current database migrations. A shared database gate serializes provider requests and limits request starts to protect the upstream quota; busy and unavailable responses are retryable. Catalog searches are subject to a shared per-client rate limit. The selector shows IGDB attribution and missing-cover fallbacks; selecting a game replaces the results with the chosen game and a control to change it. Confirm provider terms and artwork rights before launch.
 
 ## Board creation and sharing
 

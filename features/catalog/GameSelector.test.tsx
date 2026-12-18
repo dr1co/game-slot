@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { GameSelector } from "./GameSelector";
 
@@ -8,16 +9,28 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("searches and lets the contributor select a game with a keyboard-accessible radio", async () => {
+it("shows only the chosen game and lets the contributor change it", async () => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({
-    games: [{ id: "42", title: "Game", coverUrl: null }],
+    games: [
+      { id: "42", title: "Game", coverUrl: null },
+      { id: "43", title: "Another game", coverUrl: null },
+    ],
   })));
-  const onSelect = vi.fn();
-  render(<GameSelector selectedGame={null} onSelect={onSelect} />);
+  function Selector() {
+    const [selected, setSelected] = useState<{ id: string; title: string; coverUrl: string | null } | null>(null);
+    return <GameSelector selectedGame={selected} onSelect={setSelected} />;
+  }
+  render(<Selector />);
   fireEvent.change(screen.getByLabelText("Find a game"), { target: { value: "game" } });
-  const radio = await screen.findByRole("radio", { name: "Game" });
-  fireEvent.click(radio);
-  expect(onSelect).toHaveBeenLastCalledWith({ id: "42", title: "Game", coverUrl: null });
+  fireEvent.click(await screen.findByRole("radio", { name: "Game" }));
+  expect(screen.queryByRole("radio")).toBeNull();
+  expect(screen.getByLabelText("Selected game").textContent).toContain("Game");
+  expect(screen.getByRole("status").textContent).toBe("Selected: Game");
+  fireEvent.click(screen.getByRole("button", { name: "Change game" }));
+  expect(screen.getByRole("radio", { name: "Another game" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("radio", { name: "Another game" }));
+  fireEvent.change(screen.getByLabelText("Find a game"), { target: { value: "other" } });
+  expect(screen.queryByLabelText("Selected game")).toBeNull();
   expect(screen.getByRole("link", { name: "IGDB" })).toBeTruthy();
 });
 
