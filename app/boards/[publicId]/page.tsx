@@ -23,7 +23,7 @@ async function BoardContent({ params }: { params: Promise<{ publicId: string }> 
   const expiry = new Intl.DateTimeFormat("en", { dateStyle: "long", timeStyle: "short", timeZone: "UTC" }).format(board.expiresAt);
 
   return <>
-    <div className="board-heading"><div><p className="eyebrow">&#10035; YOUR GAME BOARD</p><h1>{board.title}</h1>{board.description && <p className="board-description">{board.description}</p>}</div><div className="board-actions"><ShareBoard />{board.picks.length < board.capacity && <Link className="button button-primary" href={`/boards/${publicId}/pick`}>Fill a slot <span aria-hidden="true">&#8594;</span></Link>}</div></div>
+    <div className="board-heading"><div><p className="eyebrow">&#10035; YOUR GAME BOARD</p><h1>{board.title}</h1>{board.description && <p className="board-description">{board.description}</p>}</div><div className="board-actions"><ShareBoard />{board.picks.length < board.capacity && <a className="button button-primary" href={`/boards/${publicId}/pick`}>Fill a slot <span aria-hidden="true">&#8594;</span></a>}</div></div>
     <div className="board-meta"><div><span className="counter">{String(count).padStart(2, "0")} / {board.capacity}</span><span> slots filled</span></div><span>Expires {expiry} UTC</span></div>
     {count === board.capacity && <div className="complete-notice">&#10035; Collection complete! All slots filled.</div>}
     <div className="board-grid">{Array.from({ length: board.capacity }, (_, index) => {

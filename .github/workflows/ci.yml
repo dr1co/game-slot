@@ -41,6 +41,10 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test
+      - name: Verify schema and migrations are in sync
+        run: |
+          npm run db:generate
+          test -z "$(git status --porcelain -- drizzle)"
       - run: npm run db:migrate
       - run: npm run test:integration
       - run: npx playwright install --with-deps chromium

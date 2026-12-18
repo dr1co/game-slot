@@ -30,9 +30,9 @@ Use separately provisioned Neon Postgres, Drizzle, and `node-postgres`. Commit r
 
 ## Tests and deployment
 
-- Require lint, type checking, Vitest, Playwright, and a production build in GitHub Actions before merge. Use ephemeral Postgres in CI to test persistence and the final-slot race. Use catalog fixtures and headless Chromium for the core browser flow.
+- Require lint, type checking, Vitest, Playwright, migration drift checks, and a production build in GitHub Actions before merge. Use ephemeral Postgres in CI to test persistence and the final-slot race. Use catalog fixtures and headless Chromium for the core browser flow.
 - Use Vercel pull request previews with isolated synthetic data. Give schema-changing pull requests a separate preview database branch.
-- Release from `main` through a serialized GitHub Actions workflow that verifies the commit, applies compatible migrations, and smoke-tests a staged Vercel deployment before promotion. Keep production credentials scoped to production.
+- Release from `main` through the serialized `Production release` workflow after CI succeeds. It checks the current head, applies compatible migrations, and smoke-tests a staged Vercel deployment before promotion. Keep production credentials scoped to the protected production environment; follow the external setup and preview isolation steps in README.md.
 - Use Postgres-backed rate limits, authenticated bounded expiry cleanup, and structured Vercel Runtime Logs. Keep user-entered text, raw IPs, and secrets out of logs.
 
 ## Commits and pull requests

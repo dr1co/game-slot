@@ -12,15 +12,27 @@ export function ManageBoard({ publicId }: { publicId: string }) {
   const [board, setBoard] = useState<BoardState | null>(null);
 
   useEffect(() => {
-    const secret = window.location.hash.slice(1);
     let active = true;
-    if (!/^[A-Za-z0-9_-]{43}$/.test(secret)) {
-      queueMicrotask(() => { if (active) setBoard({ status: "unavailable" }); });
-    } else {
-      queueMicrotask(() => { if (active) setToken(secret); });
-      void loadManagedBoard(publicId, secret).then((result) => { if (active) setBoard(result); }).catch(() => { if (active) setBoard({ status: "error" }); });
+    let requestId = 0;
+    function load() {
+      const current = ++requestId;
+      const secret = window.location.hash.slice(1);
+      if (!/^[A-Za-z0-9_-]{43}$/.test(secret)) {
+        setToken("");
+        setBoard({ status: "unavailable" });
+        return;
+      }
+      setToken(secret);
+      setBoard(null);
+      void loadManagedBoard(publicId, secret).then((result) => {
+        if (active && current === requestId) setBoard(result);
+      }).catch(() => {
+        if (active && current === requestId) setBoard({ status: "error" });
+      });
     }
-    return () => { active = false; };
+    window.addEventListener("hashchange", load);
+    queueMicrotask(() => { if (active) load(); });
+    return () => { active = false; window.removeEventListener("hashchange", load); };
   }, [publicId]);
 
   if (!board) return <p className="loading">Loading board...</p>;

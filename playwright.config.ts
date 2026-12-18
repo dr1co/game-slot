@@ -13,7 +13,7 @@ export default defineConfig({
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
     command: "npm run start -- --port 3100",
-    env: { RATE_LIMIT_LOCAL_MODE: "1", CI: "true", RATE_LIMIT_SECRET: randomBytes(32).toString("hex"), NODE_OPTIONS: "--require ./tests/fixtures/catalog-fetch.cjs", IGDB_CLIENT_ID: "fixture", IGDB_CLIENT_SECRET: "fixture" },
+    env: { CRON_SECRET: "test-only-cleanup-secret-not-for-deployment", RATE_LIMIT_LOCAL_MODE: "1", CI: "true", RATE_LIMIT_SECRET: randomBytes(32).toString("hex"), NODE_OPTIONS: "--require ./tests/fixtures/catalog-fetch.cjs", IGDB_CLIENT_ID: "fixture", IGDB_CLIENT_SECRET: "fixture" },
     url: baseURL,
     reuseExistingServer: false,
     timeout: 120_000,

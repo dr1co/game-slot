@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { Pool } from "pg";
 
@@ -46,6 +47,7 @@ test("create, save the private link, share and revisit a board", async ({ page, 
       await expect(visitor.getByText("Play this")).toBeVisible();
       await expect(visitor.getByText("Empty Slot", { exact: true })).toHaveCount(11);
       await expect(visitor.getByLabel("Cover unavailable")).toBeVisible();
+      expect((await new AxeBuilder({ page: visitor }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze()).violations).toEqual([]);
       expect(await visitor.content()).not.toContain(token);
     } finally {
       await second.close();
