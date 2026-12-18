@@ -48,7 +48,7 @@ Configure `IGDB_CLIENT_ID` and `IGDB_CLIENT_SECRET` in `.env.local` using a Twit
 
 ## Board creation and sharing
 
-Creators can create a board and save their one-time private management link before opening the public board. Contributors can submit a catalog game and optional note; creators can remove picks with the private link. The handoff uses a full document navigation so the private token is not retained in a hidden creation page when the public board opens. Public boards render fresh database state and display expiry, picks and open slots. Creation, submission and catalog search use shared Postgres-backed per-client limits.
+Creators can create a board and save their one-time private management link before opening the public board. Contributors can submit a catalog game and optional note; creators can remove picks with the private link. The handoff uses a full document navigation so the private token is not retained in a hidden creation page when the public board opens. Public boards render fresh database state and display expiry, picks and open slots. Filled slots use IGDB cover artwork when available, with a placeholder otherwise; notes appear on hover and can also be opened by keyboard or touch. Saved picks retain the cover metadata captured at submission. Creation, submission and catalog search use shared Postgres-backed per-client limits.
 
 ## Operations and expiry
 

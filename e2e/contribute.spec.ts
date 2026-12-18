@@ -7,6 +7,10 @@ test("contribute a catalog game and remove it with the private link", async ({ p
   const pool = new Pool({ connectionString });
   let publicId: string | undefined;
   try {
+    await page.route("https://images.igdb.com/**", (route) => route.fulfill({
+      status: 200, contentType: "image/png",
+      body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/a2QAAAAASUVORK5CYII=", "base64"),
+    }));
     await page.goto("/boards/new");
     await page.getByLabel("Board title").fill("A shared board");
     await page.getByRole("button", { name: /create my board/i }).click();
@@ -27,6 +31,16 @@ test("contribute a catalog game and remove it with the private link", async ({ p
     await page.getByRole("link", { name: "View board" }).click();
     await expect(page.getByRole("heading", { name: "Fixture Quest" })).toBeVisible();
     await expect(page.getByText("Picked by Sam")).toBeVisible();
+    const filledCard = page.locator(".pick-card").filter({ hasText: "Fixture Quest" });
+    const emptyCard = page.locator(".empty-slot").first();
+    await expect(filledCard.locator("img")).toHaveAttribute("src", "https://images.igdb.com/igdb/image/upload/t_cover_big/co_fixture.jpg");
+    await expect.poll(() => filledCard.locator("img").evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
+    await expect(filledCard.getByText("A favorite!")).toBeHidden();
+    const filledBox = await filledCard.boundingBox();
+    const emptyBox = await emptyCard.boundingBox();
+    expect(Math.abs(filledBox!.height - emptyBox!.height)).toBeLessThan(1);
+    await filledCard.hover();
+    await expect(filledCard.getByText("A favorite!")).toBeVisible();
 
     await page.getByRole("link", { name: /fill a slot/i }).click();
     await page.getByLabel("Your nickname").fill("Another friend");
@@ -37,11 +51,15 @@ test("contribute a catalog game and remove it with the private link", async ({ p
     await expect(page.getByRole("alert").filter({ hasText: "already on the board" })).toBeVisible();
     await page.getByRole("link", { name: /back to board/i }).click();
 
-    const visitorContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const visitorContext = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     try {
       const visitor = await visitorContext.newPage();
       await visitor.goto(boardUrl);
+      await expect(visitor.getByText("A favorite!")).toBeHidden();
+      await visitor.getByRole("button", { name: "View note" }).click();
       await expect(visitor.getByText("A favorite!")).toBeVisible();
+      await visitor.getByRole("button", { name: "Hide note" }).click();
+      await expect(visitor.getByText("A favorite!")).toBeHidden();
       await expect(visitor.getByRole("button", { name: /remove/i })).toHaveCount(0);
     } finally { await visitorContext.close(); }
 

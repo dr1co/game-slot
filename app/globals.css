@@ -89,22 +89,26 @@ textarea { resize: vertical; }
 .counter { font-size: 1.2rem; }
 .complete-notice { background: var(--celadon); border: 2px solid var(--navy); padding: 1rem; font-weight: 700; margin-bottom: 1.5rem; }
 .board-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; }
-.empty-slot, .pick-card { min-width: 0; border: 2px solid var(--navy); }
-.empty-slot { aspect-ratio: 2 / 3; border-style: dashed; display: flex; flex-direction: column; padding: .65rem; }
+.empty-slot, .pick-card { min-width: 0; aspect-ratio: 2 / 3; border: 2px solid var(--navy); }
+.empty-slot { border-style: dashed; display: flex; flex-direction: column; padding: .65rem; }
 .empty-slot > div { margin: auto; display: grid; justify-items: center; text-align: center; }
 .empty-slot strong { font-size: .9rem; }
 .empty-slot small { font-size: .75rem; }
 .slot-number { font-size: .7rem; }
 .slot-icon { font-size: 2rem; line-height: 1.3; }
-.pick-card { background: #f8f4eb; }
-.pick-cover { position: relative; aspect-ratio: 2 / 3; }
+.pick-card { background: #f8f4eb; display: flex; flex-direction: column; overflow: hidden; }
+.pick-cover { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; }
 .board-cover, .cover-placeholder { display: block; width: 100%; height: 100%; object-fit: cover; }
 .cover-placeholder { display: grid; place-items: center; background: var(--sky); font-size: 3rem; }
 .slot-label { position: absolute; top: .5rem; left: .5rem; background: var(--sand); border: 1px solid var(--navy); padding: .1rem .35rem; font-size: .7rem; }
-.pick-details { padding: .7rem; overflow-wrap: anywhere; }
-.pick-details h2 { font-family: var(--font-body), sans-serif; font-size: 1rem; line-height: 1.3; margin-bottom: .4rem; }
-.pick-details p { font-size: .8rem; margin-bottom: .3rem; }
-.pick-note { white-space: pre-wrap; }
+.pick-details { flex: none; padding: .55rem .7rem; min-width: 0; overflow-wrap: anywhere; }
+.pick-details h2 { font-family: var(--font-body), sans-serif; font-size: 1rem; line-height: 1.3; margin-bottom: .3rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pick-details > p { font-size: .8rem; margin-bottom: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pick-note-toggle { display: block; border: 0; background: transparent; color: var(--navy); padding: .25rem 0; min-height: 44px; font-weight: 700; font-size: .8rem; text-decoration: underline; text-underline-offset: .2rem; cursor: pointer; }
+.pick-note-overlay { position: absolute; inset: 0; z-index: 1; background: #eee8dc; color: var(--navy); padding: 1rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; visibility: hidden; opacity: 0; transition: opacity 120ms; }
+.pick-note-overlay p { margin: 0; }
+.pick-card.note-open .pick-note-overlay { visibility: visible; opacity: 1; }
+@media (hover: hover) { .pick-card:hover .pick-note-overlay { visibility: visible; opacity: 1; } }
 .attribution { font-size: .8rem; margin-top: 2rem; }
 .empty-page { max-width: 720px; padding-block: 2rem; }
 .empty-page h1 { font-size: clamp(2.4rem, 5vw, 4rem); }

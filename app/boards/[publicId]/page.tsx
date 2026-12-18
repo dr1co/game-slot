@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { BoardCover } from "../../../features/boards/components/BoardCover";
+import { PickCard } from "../../../features/boards/components/PickCard";
 import { ShareBoard } from "../../../features/boards/components/ShareBoard";
 import { getBoardWithPicks } from "../../../server/db/boards";
 
@@ -28,7 +28,7 @@ async function BoardContent({ params }: { params: Promise<{ publicId: string }> 
     {count === board.capacity && <div className="complete-notice">&#10035; Collection complete! All slots filled.</div>}
     <div className="board-grid">{Array.from({ length: board.capacity }, (_, index) => {
       const pick = bySlot.get(index);
-      return pick ? <article key={index} className="pick-card"><div className="pick-cover"><BoardCover src={pick.coverUrl} /><span className="slot-label">{String(index + 1).padStart(2, "0")}</span></div><div className="pick-details"><h2>{pick.title}</h2><p>Picked by {pick.nickname}</p>{pick.note && <p className="pick-note">{pick.note}</p>}</div></article>
+      return pick ? <PickCard key={pick.id} slotIndex={index} title={pick.title} nickname={pick.nickname} note={pick.note} coverUrl={pick.coverUrl} />
         : <div key={index} className="empty-slot"><span className="slot-number">{String(index + 1).padStart(2, "0")}</span><div><span className="slot-icon" aria-hidden="true">&#43;</span><strong>Empty Slot</strong><small>Adventure pending.</small></div></div>;
     })}</div>
     <p className="attribution">Game data provided by <a href="https://www.igdb.com/" target="_blank" rel="noreferrer">IGDB</a>.</p>

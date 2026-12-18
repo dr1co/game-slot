@@ -44,6 +44,8 @@ test("create, save the private link, share and revisit a board", async ({ page, 
       await visitor.goto(page.url());
       await expect(visitor.getByRole("heading", { name: "A great game" })).toBeVisible();
       await expect(visitor.getByText("Picked by Sam")).toBeVisible();
+      await expect(visitor.getByText("Play this")).toBeHidden();
+      await visitor.getByRole("button", { name: "View note" }).click();
       await expect(visitor.getByText("Play this")).toBeVisible();
       await expect(visitor.getByText("Empty Slot", { exact: true })).toHaveCount(11);
       await expect(visitor.getByLabel("Cover unavailable")).toBeVisible();

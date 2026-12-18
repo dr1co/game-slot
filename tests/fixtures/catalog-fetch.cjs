@@ -8,7 +8,7 @@ globalThis.fetch = async (input, init) => {
   if (url === "https://api.igdb.com/v4/games") {
     const body = String(init?.body ?? "");
     if (body.includes("where id = 42;") || body.toLowerCase().includes("search") && body.toLowerCase().includes("fixture")) {
-      return Response.json([{ id: 42, name: "Fixture Quest" }]);
+      return Response.json([{ id: 42, name: "Fixture Quest", cover: { image_id: "co_fixture" } }]);
     }
     return Response.json([]);
   }
