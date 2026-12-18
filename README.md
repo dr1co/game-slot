@@ -32,7 +32,7 @@ npm run build
 DATABASE_URL=postgresql://gameslot:gameslot@localhost:55432/gameslot_test npm run test:e2e
 ```
 
-Integration tests create and remove their own board records; use a dedicated database. Playwright runs Chromium browser tests against the production build; build before running them. In CI, GitHub Actions provisions an isolated Postgres service and runs the same checks. CI applies the committed migrations before integration tests. The browser suite creates and removes a board in its dedicated migrated test database. Playwright runs a dedicated server on port 3100 and intercepts IGDB requests with local fixtures; it does not require live catalog credentials.
+The typecheck command generates Next.js route types before running TypeScript, so it also works in a clean checkout. Integration tests create and remove their own board records; use a dedicated database. Playwright runs Chromium browser tests against the production build; build before running them. In CI, GitHub Actions provisions an isolated Postgres service and runs the same checks. CI applies the committed migrations before integration tests. The browser suite creates and removes a board in its dedicated migrated test database. Playwright runs a dedicated server on port 3100 and intercepts IGDB requests with local fixtures; it does not require live catalog credentials.
 
 ## Project structure
 

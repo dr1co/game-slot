@@ -14,7 +14,7 @@ Use Node.js 24 and run commands from the repository root.
 - `npm ci` installs locked dependencies.
 - `npm run dev` opens the app at `http://localhost:3000`.
 - `npm run lint` runs ESLint with Next.js and TypeScript rules.
-- `npm run typecheck` checks TypeScript without emitting files.
+- `npm run typecheck` generates Next.js route types and checks TypeScript without emitting files.
 - `npm run test` runs unit tests; `npm run test:integration` runs database tests using `DATABASE_URL`; `npm run test:e2e` runs Playwright against a production build.
 - `npm run db:generate` generates SQL migrations; review them before applying with `npm run db:migrate` using `DIRECT_DATABASE_URL`.
 - `docker compose up -d` starts local Postgres.
